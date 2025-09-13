@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Finance Manager - Colorful Edition</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    :root {
+      --primary-start: #6a11cb;
+      --primary-end: #2575fc;
+      --success: #00c853;
+      --warning: #ffab00;
+      --danger-start: #f44336;
+      --danger-end: #d32f2f;
+      --background-light: #f0f7ff;
+      --text-dark: #222;
+      --text-light: #fff;
+      --shadow-primary: rgba(42, 131, 254, 0.4);
+      --shadow-success: rgba(0, 200, 83, 0.4);
+      --shadow-warning: rgba(255, 171, 0, 0.4);
+      --shadow-danger: rgba(244, 67, 54, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+      color: var(--text-light);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    header {
+      padding: 32px 12px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 2.8rem;
+      letter-spacing: 3px;
+      text-shadow: 0 0 12px var(--shadow-primary);
+      user-select: none;
+      background: transparent;
+    }
+
+    main {
+      max-width: 960px;
+      margin: -60px auto 48px;
+      background: #fff;
+      color: var(--text-dark);
+      border-radius: 32px;
+      padding: 48px 60px 60px;
+      box-shadow: 0 16px 48px rgba(20, 30, 200, 0.3);
+      position: relative;
+      z-index: 15;
+      user-select: none;
+    }
+    
+    h2 {
+      color: var(--primary-end);
+      font-weight: 800;
+      font-size: 2.4rem;
+      margin-bottom: 30px;
+      letter-spacing: 0.8px;
+      user-select: none;
+      text-align: center;
+      text-transform: uppercase;
+      text-shadow: 0 0 5px var(--shadow-primary);
+    }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      margin-bottom: 48px;
+      justify-content: center;
+    }
+
+    form > * {
+      flex: 1 1 250px;
+      min-width: 260px;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 16px 20px;
+      font-size: 1.25rem;
+      border-radius: 18px;
+      border: none;
+      font-weight: 600;
+      transition: box-shadow 0.35s ease, transform 0.2s ease;
+    }
+
+    input, select {
+      background: #f6f9ff;
+      color: var(--text-dark);
+      box-shadow: inset 0 6px 14px rgba(102, 143, 255, 0.2);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      box-shadow: 0 0 18px var(--primary-end);
+      transform: scale(1.03);
+    }
+
+    button {
+      background: linear-gradient(45deg, var(--primary-start), var(--primary-end));
+      color: var(--text-light);
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1.25px;
+      box-shadow: 0 10px 28px var(--shadow-primary);
+      border: 1.5px solid transparent;
+      font-size: 1.3rem;
+    }
+
+    button:hover, button:focus-visible {
+      background: linear-gradient(45deg, var(--primary-end), var(--primary-start));
+      box-shadow: 0 14px 40px var(--shadow-primary);
+      border-color: rgba(255,255,255,0.7);
+      outline: none;
+      transform: translateY(-3px);
+      transition-duration: 0.2s;
+    }
+    button:disabled {
+      background: #aeb8df;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #alerts {
+      text-align: center;
+      margin-bottom: 32px;
+      font-weight: 700;
+      font-size: 1.3rem;
+      min-height: 30px;
+      user-select: text;
+    }
+
+    .expense-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 10px;
+      margin-bottom: 48px;
+      font-weight: 600;
+    }
+
+    .expense-table th, .expense-table td {
+      padding: 18px 22px;
+      background: #f3f6ff;
+      color: var(--text-dark);
+      border-radius: 16px;
+      text-align: left;
+      vertical-align: middle;
+      box-shadow: 0 6px 14px rgba(102, 143, 255, 0.17);
+      user-select: none;
+    }
+
+    .expense-table th {
+      background: linear-gradient(45deg, var(--primary-start), var(--primary-end));
+      color: white;
+      box-shadow: 0 4px 14px var(--shadow-primary);
+    }
+
+    #dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
+      gap: 36px;
+      user-select: none;
+    }
+
+    .card {
+      background: #1a39c9;
+      color: white;
+      border-radius: 22px;
+      padding: 36px 30px 40px;
+      box-shadow: 0 16px 40px rgba(20, 40, 150, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s ease;
+    }
+
+    .card:hover {
+      background: #3680ff;
+      box-shadow: 0 18px 52px rgba(50, 110, 255, 0.7);
+    }
+
+    .card h3 {
+      margin-top: 0;
+      font-weight: 800;
+      font-size: 1.7rem;
+      margin-bottom: 28px;
+      letter-spacing: 0.68px;
+      text-shadow: 0 0 14px rgba(0,0,0,0.3);
+      user-select: none;
+      text-align: center;
+      width: 100%;
+    }
+
+    .progress-bar {
+      position: relative;
+      height: 28px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 18px;
+      overflow: hidden;
+      width: 100%;
+      max-width: 320px;
+      box-shadow: inset 0 0 30px rgba(255,255,255,0.2);
+      transition: background 0.4s ease;
+    }
+
+    .progress-bar-inner {
+      height: 100%;
+      border-radius: 18px 0 0 18px;
+      background: var(--success);
+      width: 0%;
+      transition: width 0.9s ease, background 0.4s ease;
+      box-shadow: 0 0 22px var(--shadow-success);
+      user-select: none;
+    }
+
+    .progress-bar-inner.warning {
+      background: var(--warning);
+      box-shadow: 0 0 22px var(--shadow-warning);
+    }
+
+    .progress-bar-inner.danger {
+      background: linear-gradient(45deg, var(--danger-start), var(--danger-end));
+      box-shadow: 0 0 22px rgba(244, 67, 54, 0.6);
+    }
+
+    canvas {
+      border-radius: 28px;
+      width: 100% !important;
+      height: 320px !important;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
+      background: linear-gradient(45deg, #2c53ff 0%, #2c73ff 50%, #3fbfff 100%);
+      user-select: none;
+      overflow: hidden;
+    }
+
+    @media (max-width: 620px) {
+      main {
+        padding: 36px 20px 40px;
+        margin: -60px 14px 48px;
+      }
+      form > * {
+        min-width: 100%;
+      }
+      .card {
+        padding: 28px 24px 30px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <header>Student Finance Manager</header>
+  <main>
+
+    <h2>Add New Expense</h2>
+    <form id="expenseForm" aria-label="Add expense form">
+      <input type="text" id="description" placeholder="Description" required aria-required="true" aria-label="Expense description"/>
+      <input type="number" id="amount" placeholder="Amount (₹)" min="1" required aria-required="true" aria-label="Expense amount"/>
+      <select id="category" aria-label="Select expense category">
+        <option value="" disabled selected>Choose Category (Auto Detect)</option>
+        <option value="Food">Food</option>
+        <option value="Transport">Transport</option>
+        <option value="Books">Books</option>
+        <option value="Entertainment">Entertainment</option>
+        <option value="Others">Others</option>
+      </select>
+      <button type="submit" aria-label="Add expense">Add Expense</button>
+    </form>
+
+    <div id="alerts" aria-live="polite"></div>
+
+    <table class="expense-table" aria-label="Expenses table">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th>Amount (₹)</th>
+          <th>Category</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="expenseList">
+      </tbody>
+    </table>
+
+    <h2>Dashboard</h2>
+    <div id="dashboard" aria-live="polite" aria-relevant="additions removals">
+
+      <div class="card" aria-label="Budget usage">
+        <h3>Budget Usage</h3>
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-describedby="budgetPercent"></div>
+        <div id="budgetPercent" style="margin-top:16px; font-weight:700;">0% of ₹5000 used</div>
+      </div>
+
+      <div class="card" aria-label="Predictive spending analysis">
+        <h3>Predictive Spending (Next 30 days)</h3>
+        <canvas id="spendingPredictionChart" aria-label="Spending prediction line chart"></canvas>
+      </div>
+
+      <div class="card" aria-label="Spending by category">
+        <h3>Spending by Category</h3>
+        <canvas id="categoryChart" aria-label="Category spending doughnut chart"></canvas>
+      </div>
+
+      <div class="card" aria-label="Financial goals">
+        <h3>Goals Progress</h3>
+        <div>
+          <strong>Savings Target: ₹2000</strong>
+          <div class="progress-bar" style="margin-top:10px; margin-bottom: 28px;">
+            <div id="savingsProgress" class="progress-bar-inner" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div>
+          <strong>Entertainment Budget: ₹500</strong>
+          <div class="progress-bar">
+            <div id="entertainmentProgress" class="progress-bar-inner" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.2.1/dist/chart.umd.min.js"></script>
+  <script>
+    (() => {
+      const budgetLimit = 5000;
+      const goals = { savings: 2000, entertainment: 500 };
+      let expenses = JSON.parse(localStorage.getItem('studentExpenses') || '[]');
+
+      const expenseForm = document.getElementById('expenseForm');
+      const descriptionInput = document.getElementById('description');
+      const amountInput = document.getElementById('amount');
+      const categorySelect = document.getElementById('category');
+      const expenseList = document.getElementById('expenseList');
+      const alerts = document.getElementById('alerts');
+      const budgetPercent = document.getElementById('budgetPercent');
+      const progressBar = document.querySelector('.progress-bar');
+      const savingsProgress = document.getElementById('savingsProgress');
+      const entertainmentProgress = document.getElementById('entertainmentProgress');
+
+      let spendingPredictionChart, categoryChart;
+
+      const categoryColors = {
+        Food: '#ff7675',
+        Transport: '#74b9ff',
+        Books: '#55efc4',
+        Entertainment: '#fd79a8',
+        Others: '#a29bfe',
+        Savings: '#00b894'
+      };
+
+      function autoCategorize(description) {
+        const desc = description.toLowerCase();
+        if (desc.includes('food') || desc.includes('meal') || desc.includes('canteen')) return 'Food';
+        if (desc.includes('bus') || desc.includes('metro') || desc.includes('taxi')) return 'Transport';
+        if (desc.includes('book') || desc.includes('stationery')) return 'Books';
+        if (desc.includes('movie') || desc.includes('netflix') || desc.includes('game')) return 'Entertainment';
+        return 'Others';
+      }
+
+      function saveExpenses() {
+        localStorage.setItem('studentExpenses', JSON.stringify(expenses));
+      }
+
+      function showAlert(message, type='danger') {
+        alerts.textContent = message;
+        alerts.style.color = type === 'danger' ? 'var(--danger-start)' : 'var(--success)';
+        setTimeout(() => { alerts.textContent = ''; }, 4000);
+      }
+
+      function renderExpenses() {
+        expenseList.innerHTML = expenses.length ? expenses.map(e => `
+          <tr>
+            <td>${e.description}</td>
+            <td>₹${e.amount.toFixed(2)}</td>
+            <td style="color: ${categoryColors[e.category] || '#999'}">${e.category}</td>
+            <td>${new Date(e.date).toLocaleDateString()}</td>
+          </tr>
+        `).join('') : <tr><td colspan="4" style="text-align:center; color:#bbb;">No expenses added yet</td></tr>;
+      }
+
+      function calculateTotalSpent() {
+        return expenses.reduce((total, item) => total + item.amount, 0);
+      }
+
+      function updateBudgetUsage() {
+        const total = calculateTotalSpent();
+        const percent = Math.min(100, (total / budgetLimit) * 100);
+        progressBar.style.setProperty('aria-valuenow', percent);
+        progressBar.style.width = percent + '%';
+        budgetPercent.textContent = ${percent.toFixed(1)}% of ₹${budgetLimit} used;
+
+        if (percent >= 90) {
+          showAlert('Warning: You have used over 90% of your budget!', 'danger');
+        }
+      }
+
+      function getSpendingPredictionData() {
+        const today = new Date();
+        const last7days = expenses.filter(e => (today - new Date(e.date)) / (1000*3600*24) <= 7);
+        const dailySpend = last7days.reduce((acc, e) => acc + e.amount, 0) / 7 || 0;
+        const prediction = [];
+        let predictionTotal = calculateTotalSpent();
+        for(let i = 1; i <= 30; i++){
+          predictionTotal += dailySpend;
+          prediction.push(Math.min(predictionTotal, budgetLimit));
+        }
+        return prediction;
+      }
+
+      function getCategorySpendingData() {
+        const categoryTotals = {};
+        for(const e of expenses){
+          categoryTotals[e.category] = (categoryTotals[e.category] || 0) + e.amount;
+        }
+        return categoryTotals;
+      }
+
+      function renderPredictionChart() {
+        const ctx = document.getElementById('spendingPredictionChart').getContext('2d');
+        const data = getSpendingPredictionData();
+        const labels = [...Array(30)].map((_,i)=>Day ${i+1});
+
+        if(spendingPredictionChart){
+          spendingPredictionChart.destroy();
+        }
+
+        spendingPredictionChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Projected Spending (₹)',
+              data,
+              fill: {
+                target: 'origin',
+                above: 'rgba(46, 115, 223, 0.4)',
+                below: 'rgba(255, 99, 132, 0.4)'
+              },
+              borderColor: 'rgb(46, 115, 223)',
+              borderWidth: 4,
+              tension: 0.3,
+              pointRadius: 5,
+              pointBackgroundColor: 'rgb(46, 115, 223)',
+            }]
+          },
+          options: {
+            responsive: true,
+            animation: {duration: 1200, easing: 'easeOutQuint'},
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: budgetLimit,
+                ticks: {
+                  font: {weight: '700'},
+                  color: 'var(--primary-end)'
+                },
+                grid: {
+                  color: 'rgba(46, 115, 223, 0.15)'
+                }
+              },
+              x: {
+                ticks: {
+                  maxRotation: 45,
+                  minRotation: 15,
+                  font: {weight: '700'},
+                  color: 'var(--primary-end)'
+                }
+              }
+            },
+            plugins: {
+              legend: {labels: {font: {weight:'700', size:16}, color:'var(--primary-end)'}},
+              tooltip: {
+                backgroundColor: 'rgba(46,115,223,0.8)',
+                titleColor: '#fff',
+                bodyColor: '#eef',
+                cornerRadius: 10,
+                padding: 12,
+                displayColors: true,
+                usePointStyle: true,
+              }
+            }
+          }
+        });
+      }
+
+      function renderCategoryChart() {
+        const data = getCategorySpendingData();
+        const ctx = document.getElementById('categoryChart').getContext('2d');
+        const labels = Object.keys(data).length ? Object.keys(data) : ['No Data'];
+        const values = Object.values(data).length ? Object.values(data) : [1];
+        const backgroundColors = labels.map(label => categoryColors[label] || '#888');
+
+        if(categoryChart){
+          categoryChart.destroy();
+        }
+
+        categoryChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels,
+            datasets: [{
+              data: values,
+              backgroundColor: backgroundColors,
+              borderColor: '#fff',
+              borderWidth: 3,
+              hoverOffset: 28
+            }]
+          },
+          options: {
+            responsive: true,
+            animation: {duration: 900, easing: 'easeInOutQuad'},
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {font: {weight: '700', size: 14}}
+              },
+              tooltip: {
+                backgroundColor: 'rgba(20, 90, 255, 0.9)',
+                titleColor: '#cce0ff',
+                bodyColor: '#e6f0ff',
+                cornerRadius: 12,
+                padding: 14,
+                usePointStyle: true,
+              }
+            }
+          }
+        });
+      }
+
+      function updateGoalProgress() {
+        const totalSavingsSpent = expenses
+          .filter(e => e.category === 'Savings')
+          .reduce((sum,e) => sum + e.amount, 0);
+        const entertainmentSpent = expenses
+          .filter(e => e.category === 'Entertainment')
+          .reduce((sum,e) => sum + e.amount, 0);
+
+        const savingsPercent = Math.min(100, (totalSavingsSpent / goals.savings) * 100);
+        const entertainmentPercent = Math.min(100, (entertainmentSpent / goals.entertainment) * 100);
+
+        savingsProgress.style.width = savingsPercent + '%';
+        entertainmentProgress.style.width = entertainmentPercent + '%';
+
+        savingsProgress.className = 'progress-bar-inner ' + (savingsPercent >= 90 ? 'danger' : 'success');
+        entertainmentProgress.className = 'progress-bar-inner ' + (entertainmentPercent >= 90 ? 'danger' : 'warning');
+      }
+
+      function addExpense(e) {
+        e.preventDefault();
+        const description = descriptionInput.value.trim();
+        const amount = parseFloat(amountInput.value);
+        let category = categorySelect.value;
+
+        if (!description || !amount || amount <= 0) {
+          showAlert('Please enter a valid description and amount.');
+          return;
+        }
+
+        if (!category) {
+          category = autoCategorize(description);
+        }
+
+        const expense = {
+          id: Date.now(),
+          description,
+          amount,
+          category,
+          date: new Date().toISOString()
+        };
+
+        expenses.push(expense);
+        saveExpenses();
+        renderExpenses();
+        updateBudgetUsage();
+        renderPredictionChart();
+        renderCategoryChart();
+        updateGoalProgress();
+        expenseForm.reset();
+        showAlert('Expense added successfully!', 'success');
+      }
+
+      function init() {
+        renderExpenses();
+        updateBudgetUsage();
+        renderPredictionChart();
+        renderCategoryChart();
+        updateGoalProgress();
+        expenseForm.addEventListener('submit', addExpense);
+      }
+
+      init();
+
+    })();
+  </script>
+</body>
+</html>
